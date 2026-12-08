@@ -2,7 +2,7 @@
 // that branched off it. Mark any part of an answer to go off on a tangent from just that part; the
 // breadcrumb at the top is the way back.
 import { useEffect, useRef } from "react";
-import { Markable, DoubtBody, QuestionBox, clip } from "./Markable.jsx";
+import { Markable, DoubtBody, QuestionBox, ConfirmButton, clip } from "./Markable.jsx";
 import { SpeakButton } from "./Voice.jsx";
 
 const label = (d) => (d.anchor?.quote ? `“${clip(d.anchor.quote, 36)}”` : clip(d.question, 40));
@@ -57,12 +57,11 @@ export function Thread({ api, id, onNavigate, onClose, describe, marker = false,
                   onClick={() => api.setStatus(d.id, d.status === "resolved" ? "open" : "resolved")}>
             {d.status === "resolved" ? "✓ got it" : "○ mark got it"}
           </button>
-          <button type="button" className="cta-mini" onClick={() => {
-            if (!confirm(kids.length ? "Delete this and everything under it?" : "Delete this?")) return;
+          <ConfirmButton ask={kids.length ? "delete this and everything under it?" : "delete this?"} onConfirm={() => {
             const up = trail.at(-2);
             api.remove(d.id);
             up ? onNavigate(up.id) : onClose();
-          }}>delete</button>
+          }} />
         </div>
         <p className="cta-hint">Mark any part of the answer (highlight it, or hold and draw) to go off on a tangent from just that part.</p>
       </article>
@@ -74,7 +73,7 @@ export function Thread({ api, id, onNavigate, onClose, describe, marker = false,
           <div className="cta-actions">
             <SpeakButton text={f.answer} />
             {tangents(f).length > 0 && <button type="button" className="cta-mini" onClick={() => go(f)}>open</button>}
-            <button type="button" className="cta-mini" onClick={() => { if (confirm("Delete this follow-up?")) api.remove(f.id); }}>delete</button>
+            <ConfirmButton ask="delete this follow-up?" onConfirm={() => api.remove(f.id)} />
           </div>
         </article>
       ))}

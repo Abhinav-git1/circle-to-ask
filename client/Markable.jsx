@@ -22,6 +22,27 @@ const INTENTS = [
   ["wrong", "seems wrong?"],
 ];
 const DEFAULT_INTENT = { circle: "explain", underline: "deeper", highlight: "explain" };
+// A delete button that asks "sure?" right where it is, instead of the browser's dialog at the top of
+// the window. The first press shows "yes, delete" and "keep"; it goes back after a few seconds.
+export function ConfirmButton({ ask = "delete?", onConfirm, className = "cta-mini", label = "delete", ...rest }) {
+  const [armed, setArmed] = useState(false);
+  const yes = useRef(null);
+  useEffect(() => {
+    if (!armed) return;
+    yes.current?.focus();
+    const t = setTimeout(() => setArmed(false), 6000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  if (!armed) return <button type="button" className={className} {...rest} onClick={(e) => { e.stopPropagation(); setArmed(true); }}>{label}</button>;
+  return (
+    <span className="cta-confirm" role="group" aria-label={ask} onClick={(e) => e.stopPropagation()}>
+      <span>{ask}</span>
+      <button type="button" ref={yes} className="cta-mini cta-danger" onClick={() => { setArmed(false); onConfirm(); }}>yes, delete</button>
+      <button type="button" className="cta-mini" onClick={() => setArmed(false)} onKeyDown={(e) => e.key === "Escape" && setArmed(false)}>keep</button>
+    </span>
+  );
+}
+
 export const clip = (s, n) => (s && s.length > n ? `${s.slice(0, n - 1).trimEnd()}…` : s ?? "");
 
 // Geometry helpers. Everything is measured relative to the component's wrapper element.
@@ -410,7 +431,7 @@ export function DoubtBody({ d, api, short = false, onOpen }) {
                 onClick={() => api.setStatus(d.id, d.status === "resolved" ? "open" : "resolved")}>
           {d.status === "resolved" ? "✓ got it" : "○ mark got it"}
         </button>
-        <button type="button" className="cta-mini" onClick={() => { if (confirm(kids.length ? "Delete this doubt and the tangents and follow-ups under it?" : "Delete this doubt?")) api.remove(d.id); }}>delete</button>
+        <ConfirmButton ask={kids.length ? "delete it and its thread?" : "delete this doubt?"} onConfirm={() => api.remove(d.id)} />
       </div>
     </div>
   );

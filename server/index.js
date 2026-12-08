@@ -208,7 +208,7 @@ export function createAskRouter({
 
       let answer = "", usage = {}, finish = "", blocked = "";
       try {
-        const stream = await gemini().models.generateContentStream({
+        const start = () => gemini().models.generateContentStream({
           model: model(),
           contents: buildPrompt({ source, sourceMark, trail, branchMark, kind, gesture, intent, question, earlier, elsewhere }),
           config: {
@@ -217,6 +217,12 @@ export function createAskRouter({
             thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
             abortSignal: stop.signal,
           },
+        });
+        // The free model is sometimes briefly overloaded (503): wait a moment and try once more.
+        const stream = await start().catch(async (err) => {
+          if (!(err instanceof ApiError) || err.status !== 503 || stop.signal.aborted) throw err;
+          await new Promise((r) => setTimeout(r, 1500));
+          return start();
         });
         for await (const chunk of stream) {
           const t = chunk.text;
@@ -244,6 +250,7 @@ export function createAskRouter({
         const msg = (status === 400 && /api key/i.test(String(err.message))) || status === 401 || status === 403
           ? "Gemini didn't accept the API key. Check GEMINI_API_KEY."
           : status === 429 ? "The free Gemini limit is used up for now. Try again in a minute (or tomorrow if it's the daily limit)."
+          : status === 503 ? "Gemini is busy right now. Try again in a moment."
           : status === 404 ? `Gemini doesn't know the model "${model()}". Set GEMINI_MODEL to a current free model.`
           : "Something went wrong getting the answer. Try again.";
         console.error("circle-to-ask: answer failed:", status, err?.message ?? err);

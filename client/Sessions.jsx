@@ -2,7 +2,7 @@
 // named after what you asked. A session holds the day's questions, tangents and follow-ups, plus
 // which texts you opened and marked done.
 import { useEffect, useMemo, useState } from "react";
-import { DoubtBody, QuestionBox, clip } from "./Markable.jsx";
+import { ConfirmButton, DoubtBody, QuestionBox, clip } from "./Markable.jsx";
 import { today } from "./api.js";
 
 const DAY = 86400000;
@@ -56,8 +56,8 @@ export function SessionsSidebar({ api, current, onPick, className = "" }) {
               {editing !== s.id && (
                 <span className="cta-session-tools">
                   <button type="button" className="cta-icon" aria-label="rename" title="rename" onClick={() => setEditing(s.id)}>✎</button>
-                  <button type="button" className="cta-icon" aria-label="delete session" title="delete"
-                          onClick={() => { if (confirm(`Delete "${s.title || formatDay(s.day)}" and the questions asked in it?`)) { api.removeSession(s.id); if (isOn(s)) onPick("today"); } }}>×</button>
+                  <ConfirmButton className="cta-icon" label="×" aria-label="delete session" title="delete" ask="delete this day?"
+                                 onConfirm={() => { api.removeSession(s.id); if (isOn(s)) onPick("today"); }} />
                 </span>
               )}
             </div>

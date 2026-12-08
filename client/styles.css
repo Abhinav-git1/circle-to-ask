@@ -177,3 +177,9 @@ html.cta-drawing ::selection { background: transparent !important; }
 .cta-markable.quiet .cta-badge:not(.lit) { font-size: 0; width: 6px; height: 6px; padding: 0; margin: 9px 0 0 2px; border-radius: 50%;
   background: color-mix(in srgb, var(--cta-pen) 55%, transparent); }
 .cta-markable.quiet .cta-badge.res:not(.lit) { background: color-mix(in srgb, var(--cta-ok) 45%, transparent); }
+
+/* "delete?" asked in place (ConfirmButton) instead of the browser's dialog at the top of the window. */
+.cta-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .35rem; font: var(--cta-xs) var(--cta-font); color: var(--cta-muted); }
+.cta-mini.cta-danger { color: var(--cta-danger); border-color: color-mix(in srgb, var(--cta-danger) 55%, var(--cta-line)); }
+.cta-mini.cta-danger:hover { color: var(--cta-ink); background: color-mix(in srgb, var(--cta-danger) 25%, transparent); border-color: var(--cta-danger); }
+.cta-session-tools .cta-confirm { font-size: .7rem; }

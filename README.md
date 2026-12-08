@@ -1,5 +1,9 @@
 # circle-to-ask
 
+![Circling a word, asking about it, then circling part of the answer to go off on a tangent](https://raw.githubusercontent.com/Abhinav-git1/circle-to-ask/main/docs/demo.gif)
+
+**[Try it live →](https://abhinav-portfolio-5nxx.onrender.com/circle/)** No sign-in; 10 questions a day. The first visit can take about 30 seconds while the free server wakes up.
+
 Mark part of a text by highlighting it, or by holding the mouse still and drawing a circle or underline. Then ask an LLM about just that part. Mark part of the answer to go off on a tangent, or ask follow-ups. Everything is kept in one study session per day, with a sidebar like a chat app's. You can talk instead of typing, and have answers read aloud.
 
 - **Server:** an Express router, with Postgres for storage. Answers come from Google's Gemini API on the free tier.
